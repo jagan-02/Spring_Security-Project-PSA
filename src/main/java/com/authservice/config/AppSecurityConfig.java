@@ -72,10 +72,12 @@ public class AppSecurityConfig {
     public SecurityFilterChain securityConfig(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.disable())
+                .authenticationProvider(authProvider())
                 .authorizeHttpRequests(
                         req -> {
                             req.requestMatchers(publicEndpoints).permitAll()
-                                    .requestMatchers("/api/v1/auth/welcome").hasRole("ADMIN")
+                                    .requestMatchers("/api/v1/auth/welcome").hasAnyRole("ADMIN", "USER")
                         .anyRequest().authenticated();
                         }
                 )
