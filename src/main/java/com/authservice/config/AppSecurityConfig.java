@@ -103,7 +103,7 @@ public class AppSecurityConfig {
         provider.setUserDetailsService(customerUserDetailsService);
         provider.setPasswordEncoder(encoder());
 
-        return provider;
+        return provider; //This object is never been used in the code
 
     }
 }
