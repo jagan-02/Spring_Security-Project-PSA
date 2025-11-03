@@ -77,7 +77,7 @@ public class AppSecurityConfig {
                 .authorizeHttpRequests(
                         req -> {
                             req.requestMatchers(publicEndpoints).permitAll()
-                                    .requestMatchers("/api/v1/auth/welcome").hasAnyRole("ADMIN", "USER")
+                                    .requestMatchers("/api/v1/auth/welcome").hasAnyRole("ADMIN", "USER", "CHINTU")
                         .anyRequest().authenticated();
                         }
                 )
@@ -105,7 +105,7 @@ public class AppSecurityConfig {
         provider.setUserDetailsService(customerUserDetailsService);
         provider.setPasswordEncoder(encoder());
 
-        return provider; //This object is never been used in the code
+        return provider;
 
     }
 }

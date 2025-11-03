@@ -49,7 +49,7 @@ public class AuthService {
 
         return APIResponse.<String>builder()
                 .message("Registration Done")
-                .status(200)
+                .status(201)
                 .data("User created successfully.")
                 .build();
     }

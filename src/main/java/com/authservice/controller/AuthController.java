@@ -4,6 +4,7 @@ import com.authservice.dto.APIResponse;
 import com.authservice.dto.LoginDto;
 import com.authservice.dto.UserDto;
 import com.authservice.service.AuthService;
+import com.authservice.service.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -24,6 +25,8 @@ public class AuthController {
     private final AuthService authService;
 
     private final AuthenticationManager manager;
+
+    private final JwtService jwtService;
 
 
 //    http://localhost:8080/api/v1/auth/register
@@ -47,10 +50,14 @@ public class AuthController {
             Authentication authenticate = manager.authenticate(token);
 
             if(authenticate.isAuthenticated()){
+
+                String jwtToken = jwtService.generateJwtToken(loginDto.getUsername(),
+                        authenticate.getAuthorities().iterator().next().getAuthority());
+
                 APIResponse<String> response = APIResponse.<String>builder()
                         .message("Login successful")
                         .status(201)
-                        .data("User is logged in")
+                        .data(jwtToken)
                         .build();
                 return new ResponseEntity<>(response, HttpStatusCode.valueOf(response.getStatus()));
             }
