@@ -1,6 +1,7 @@
 package com.authservice.config;
 
 import com.authservice.service.CustomerUserDetailsService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -13,19 +14,20 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import static java.util.Base64.getEncoder;
 
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class AppSecurityConfig {
 
-    private CustomerUserDetailsService customerUserDetailsService;
+    private final CustomerUserDetailsService customerUserDetailsService;
 
-    public AppSecurityConfig(CustomerUserDetailsService customerUserDetailsService) {
-        this.customerUserDetailsService = customerUserDetailsService;
-    }
-    //    To permit all URIs to be accessed directly through browser
+    private final JwtFilter jwtFilter;
+
+
+//    To permit all URIs to be accessed directly through browser
 
 //    @Bean
 //    public SecurityFilterChain securityConfig(HttpSecurity http) throws Exception{
@@ -77,10 +79,11 @@ public class AppSecurityConfig {
                 .authorizeHttpRequests(
                         req -> {
                             req.requestMatchers(publicEndpoints).permitAll()
-                                    .requestMatchers("/api/v1/auth/welcome").hasAnyRole("ADMIN", "USER", "CHINTU")
+                                    .requestMatchers("/api/v1/auth/welcome").hasAnyRole("ADMIN", "USER", "CHINTU", "TUKU")
                         .anyRequest().authenticated();
                         }
                 )
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .httpBasic(Customizer.withDefaults());
 
         return http.build();
@@ -108,4 +111,24 @@ public class AppSecurityConfig {
         return provider;
 
     }
+
+
+//    This is to create a user by ourselves through code, where we can add multiple roles to a single user
+//
+//    @Bean
+//    public UserDetailsService userDetailsService(){
+//        UserDetails user1 = User.builder()
+//                .username("user1")
+//                .password(encoder().encode("user1"))
+//                .roles("USER")
+//                .build();
+//
+//        UserDetails admin = User.builder()
+//                .username("admin")
+//                .password(encoder().encode("admin"))
+//                .roles("ADMIN", "USER")
+//                .build();
+//
+//        return new InMemoryUserDetailsManager(admin, user1);
+//    }
 }

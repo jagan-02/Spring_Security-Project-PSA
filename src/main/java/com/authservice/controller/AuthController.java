@@ -56,7 +56,7 @@ public class AuthController {
 
                 APIResponse<String> response = APIResponse.<String>builder()
                         .message("Login successful")
-                        .status(201)
+                        .status(200)
                         .data(jwtToken)
                         .build();
                 return new ResponseEntity<>(response, HttpStatusCode.valueOf(response.getStatus()));
